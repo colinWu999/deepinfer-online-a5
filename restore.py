@@ -35,25 +35,27 @@ def fetch(path, expected, online):
         raise ValueError("Missing or invalid file: " + path.name + ". Use --download to repair.")
     if not shutil.which("gh"):
         raise ValueError("Install GitHub CLI and run gh auth login, or download the assets manually.")
-    for attempt in range(3):
+    for attempt in range(5):
         with tempfile.TemporaryDirectory(dir=path.parent) as td:
             tmp = Path(td) / path.name
             cmd = ["gh", "release", "download", TAG, "--repo", REPO,
                    "--pattern", path.name, "--dir", td]
-            result = subprocess.run(cmd)
+            result = subprocess.run(cmd, stderr=subprocess.PIPE)
             if result.returncode == 0 and tmp.is_file() and digest(tmp) == expected:
                 os.replace(tmp, path)
                 print("Verified", path.name, flush=True)
                 return path
-        time.sleep(2 ** attempt)
-    raise ValueError("Download failed. Run again to resume: " + path.name)
+        if attempt < 4:
+            print('Retrying', path.name, flush=True)
+            time.sleep(2 ** (attempt + 1))
+    raise ValueError("Download failed. Check gh auth status, repository access and connectivity, then retry: " + path.name)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir", type=Path, default=Path("."), help="Directory for parts and output")
     parser.add_argument("--download", action="store_true", help="Use gh to fetch missing or invalid parts")
-    parser.add_argument("--jobs", type=int, choices=range(1, 9), default=3)
+    parser.add_argument("--jobs", type=int, choices=range(1, 9), default=2)
     args = parser.parse_args()
     dst = args.dir.resolve()
     dst.mkdir(parents=True, exist_ok=True)
