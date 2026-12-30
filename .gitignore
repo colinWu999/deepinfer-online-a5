@@ -96,3 +96,24 @@ dmypy.json
 # symlinks (already covered by *.so above) and is ignored explicitly so that non-.so files
 # cannot slip in later
 /deepinfer/_so/
+
+# Local deployment credentials, host state and generated archives
+secret
+pair*.json
+*.pem
+*.key
+*.pfx
+*.tar
+*.tar.gz
+*.tgz
+*.layer
+*.part[0-9]*
+*.safetensors
+/images/
+/state/
+/logs/
+/field/results/
+/field/data/
+/field/*.jsonl
+/field/*.json
+/field/*.db

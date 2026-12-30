@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>DeepInfer Online · 昇腾 A5 部署与压测</title>
+<style>
+*{box-sizing:border-box}body{--teal:#006858;--ink:#142e39;--muted:#48616c;--line:#dce5e7;margin:0;background:#fff;color:var(--ink);font:15px/1.72 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}main{width:min(966px,92%);margin:auto;padding:32px 0 50px}header,.row,nav,.bar,.brand,.btn,.copy{display:flex;align-items:center;gap:9px}header,.row,.bar{justify-content:space-between;flex-wrap:wrap}.brand{font-weight:700;letter-spacing:-.35px;font-size:18px}.brand svg{color:var(--teal)}.brand span,.muted,small{font-weight:400;font-size:13px;color:var(--muted)}.brand span{border-left:1px solid #c5d0d4;padding-left:12px;margin-left:3px;letter-spacing:0}a{color:var(--teal);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,.btn{cursor:pointer;border:0;border-radius:7px;font-size:14px;font-weight:600;background:transparent}.btn{background:var(--teal);color:#fff;padding:8px 15px;text-decoration:none}.btn:hover{background:#004e43}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #37ad99;outline-offset:3px}h1{margin:22px 0 4px;font-size:clamp(26px,3.6vw,34px);letter-spacing:-1px;line-height:1.35}h2{display:flex;align-items:center;gap:10px;font-size:21px;margin:0 0 10px;line-height:1.45}h2 span{font:700 14px/28px ui-monospace,Consolas,monospace;text-align:center;color:var(--teal);background:#dff4ee;border-radius:8px;min-width:32px}p{margin:7px 0}nav{gap:3px;padding:4px;background:#edf2f4;border-radius:10px;width:fit-content;max-width:100%}nav button{padding:6px 15px;color:#4c626d;white-space:nowrap}nav button[aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #20333d20}nav button:hover{color:var(--teal)}.selector{margin-top:18px}.hint{color:var(--muted);font-size:14px}section{padding:23px 0 17px;border-top:1px solid var(--line)}.params{background:#f2f8f7;margin:16px 0 20px;padding:14px 17px;border-radius:10px}.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}label{color:#3e5e61;font-weight:600;font-size:13px}.full{grid-column:1/-1}input{display:block;margin-top:3px;background:white;min-width:0;width:100%;border:1px solid #c8dcd9;padding:8px 10px;border-radius:6px;color:#18393c;font:14px/1.3 Consolas,"Microsoft YaHei",monospace}input[aria-invalid=true]{border-color:#b2432f}.error{font-size:14px;color:#ad3622;margin-top:6px}.params .hint{margin:8px 0 0;font-size:13px}code,pre{font:14px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace}p code,.hint code,li code,summary code{font-size:.94em;background:#eef3f5;color:#163e53;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}.cmd{border-radius:9px;background:#f5f7fa;border:1px solid #e1e8ed;overflow:hidden;margin:9px 0 12px}.bar{font-size:13px;font-weight:600;color:#344e61;border-bottom:1px solid #e1e8ed;min-height:35px;padding:4px 10px 4px 15px;gap:3px}.copy{font-size:12px;color:var(--teal);gap:5px;padding:3px 8px}.copy:hover{background:#e0f0eb}.copy:disabled{cursor:not-allowed;color:#838d96}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 15px;color:#1c3d56;tab-size:2}pre code{font:inherit}pre b{color:#036b56;font-weight:600}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two>*{min-width:0}.two .bar{color:var(--teal)}.two .cmd:last-child .bar{color:#355798}details{font-size:14px;color:var(--muted);margin:10px 0}summary{cursor:pointer;font-weight:600;color:var(--teal)}.result{border-left:3px solid #299783;color:#214d48;padding:1px 0 1px 12px;margin:11px 0;font-size:14px}.tabs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.tabs button{font-size:13px;padding:5px 12px}.tabs nav+nav{margin-left:auto}.where{color:var(--teal);font-size:13px;font-weight:500;margin-left:auto}.end{margin:0;padding:15px 0 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}[hidden]{display:none!important}
+@media(max-width:680px){main{width:92%;padding-top:18px}.two{grid-template-columns:1fr;gap:0}.two .cmd{margin:6px 0}.fields{grid-template-columns:1fr 1fr}.brand span{display:none}h2{font-size:19px}.btn{font-size:13px;padding:7px 10px}.tabs nav+nav{margin-left:0}pre{font-size:12.5px;line-height:1.68;padding:10px}.bar{padding-left:10px}nav button{font-size:13px;padding:6px 10px}.params{padding:12px}.where{font-size:12px}.hint{font-size:13px}}
+@media print{body{font-size:10pt}main{width:100%;padding:0}.btn,.copy,nav button[aria-pressed=false],.params .hint{display:none}h1{font-size:19pt}h2{font-size:14pt;break-after:avoid}p{margin:3px 0}pre{font-size:9pt;padding:7px 10px}.cmd,.two,.params{break-inside:avoid}section{padding:10px 0}.params{margin:8px 0}.fields{gap:4px}input{padding:3px}.bar{min-height:0}nav{padding:0}a{text-decoration:none}}
+.btn:disabled{cursor:not-allowed;background:#788c93}.steps{font-size:14px;color:var(--teal)}.row button.btn{margin:5px 0}.end,.result{overflow-wrap:anywhere}.config{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}.config span{flex:1 1 265px}.config button{font-size:13px}.logline{margin-top:2px}#test{scroll-margin-top:12px}.copy{flex-shrink:0}
+</style>
+<main>
+<header>
+<div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 10l8-4 8 4-8 4-8-4Zm0 6 8 4 8-4M8 22l8 4 8-4" stroke="white" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg>DeepInfer Online<span>v0.2.0-a5</span></div>
+<a href="#test" class="hint">跳到数据集测试 ↓</a>
+</header>
+<h1>昇腾 A5 部署与压测</h1>
+<p class="hint">Atlas 850E · 每台 8 张 950DT · Linux arm64 · Docker · DeepSeek-V4.1-Flash-1017</p>
+<div class="row selector">
+<nav aria-label="部署方式" data-group="mode"><button data-value="pair" aria-pressed="true">双机 1P1D</button><button data-value="single" aria-pressed="false">单机 8 卡混部</button></nav>
+<span id="route" class="hint"></span>
+</div>
+<noscript>请在本机浏览器中启用 JavaScript 后打开本文件，查看对应的部署命令。</noscript>
+<div class="params">
+<div class="fields">
+<label class="full">模型目录 · 改成宿主机上的实际路径<input id="model" spellcheck="false" value="/mnt/share/weight/DeepSeek-V4.1-Flash-1017"></label>
+<label data-pair>P 端主机 IP<input id="p" value="10.0.0.11" spellcheck="false"></label>
+<label data-pair>D 端主机 IP<input id="d" value="10.0.0.12" spellcheck="false"></label>
+<label data-pair>P 端网卡<input id="np" value="ens2f0" spellcheck="false"></label>
+<label data-pair>D 端网卡<input id="nd" value="ens2f0" spellcheck="false"></label>
+</div>
+<p class="hint" data-pair>用 <code>ip -br addr</code> 查看主机 IP 和网卡。两机需配通 HCCL 设备网络，使用相同的模型权重。</p>
+<div id="err" role="alert" class="error" hidden></div>
+<div class="config" data-pair>
+<button type="button" class="btn" id="config">生成并下载 pair.json</button>
+<span class="hint" role="status" id="configHint"></span>
+</div>
+</div>
+<section>
+<h2><span>01</span>导入镜像<small class="where" data-place="all"></small></h2>
+<p>把镜像 tar 文件放在宿主机的 <code>/opt/di/</code>。<span data-pair>两台机器的这个目录还要放入<b>同一份</b> <code>pair.json</code>。</span>已导入镜像可跳过 <code>docker load</code>。</p>
+<div id="prepare" class="cmd" data-label="宿主机 · Bash"></div>
+</section>
+<section>
+<h2><span>02</span>创建容器，启动模型</h2>
+<div data-pair>
+<p>先选 P 端，在 P 机依次执行下面两条命令。P 开始加载后就切到 D 端，在 D 机执行对应的两条命令。<b>不用等 P 就绪。</b></p>
+<div class="tabs"><nav data-group="node" aria-label="本次执行的机器"><button data-value="p" aria-pressed="true">P 端 · 预填充</button><button data-value="d" aria-pressed="false">D 端 · 解码和 API</button></nav><span class="where" id="nodeInfo"></span></div>
+</div>
+<p data-single hidden>先在宿主机创建容器，进入容器后执行第二条命令。权重目录会挂载到 <code>/model</code>。</p>
+<div id="run" class="cmd" data-label="宿主机 · 创建并进入容器"></div>
+<p class="hint">若是 32 核 9582，首次启动先在容器内执行 <code>/opt/di-release/entry.sh prepare</code>。28 核 9572 直接执行下方命令。</p>
+<div id="start" class="cmd" data-label="容器内 · 启动模型"></div>
+<p class="hint logline">服务在前台运行。保留这个终端，或依次按 <code>Ctrl+P</code>、<code>Ctrl+Q</code> 退出交互并保持服务运行。<span data-pair>D 端会自动启动 API。</span></p>
+<details><summary>查看启动日志</summary>
+<div id="logs" class="cmd" data-label="宿主机 · 另开终端，Ctrl+C 退出日志"></div></details>
+</section>
+<section>
+<h2><span>03</span>验证服务<small class="where" data-place="client"></small></h2>
+<p>在宿主机另开终端。用 <code>curl</code> 检查 <code>/ready</code>，就绪后自动发送一道算术题。若还在加载，稍后重试。</p>
+<div id="check" class="cmd" data-label="本机 HTTP 接口"></div>
+<p class="result">检查 <code>choices[0].message.content</code> 是否回答 4，以及 <code>usage</code> 是否返回输入和输出 token 数。</p>
+<div data-pair>
+<div id="accept" class="cmd" data-label="D 端宿主机 · 验收双机链路"></div>
+<p class="hint">看到 <code>PASS · native · 8 rank pairs · hccl</code> 表示 8 对链路通过直传和 D 端异步调度检查。该命令还会核对两端 Host Engram 的配置。</p>
+</div>
+</section>
+<section id="test">
+<h2><span>04</span>数据集测试<small class="where" data-place="client"></small></h2>
+<div class="row"><p>仅测试时需要 <code>real_bench.py</code>。下载到宿主机的 <code>/opt/di/</code>，使用 Python 3.9+。</p>
+<a class="btn" id="tools" download="real_bench.py" href="data:application/octet-stream;base64,IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwojIFNQRFgtTGljZW5zZS1JZGVudGlmaWVyOiBBcGFjaGUtMi4wCiIiIkxvY2FsIE9wZW5BSSBjaGF0L1NTRSBiZW5jaG1hcmsuIFB5dGhvbiA+PTMuOSwgc3RhbmRhcmQgbGlicmFyeSBvbmx5LiIiIgoKZnJvbSBfX2Z1dHVyZV9fIGltcG9ydCBhbm5vdGF0aW9ucwoKaW1wb3J0IGFyZ3BhcnNlCmltcG9ydCBjb25jdXJyZW50LmZ1dHVyZXMKaW1wb3J0IGhhc2hsaWIKaW1wb3J0IGh0dHAuY2xpZW50CmltcG9ydCBqc29uCmltcG9ydCBtYXRoCmltcG9ydCBvcwppbXBvcnQgcmUKaW1wb3J0IHN5cwppbXBvcnQgdGltZQppbXBvcnQgdXJsbGliLnJlcXVlc3QKZnJvbSBjb2xsZWN0aW9ucyBpbXBvcnQgQ291bnRlcgpmcm9tIGRhdGFjbGFzc2VzIGltcG9ydCBkYXRhY2xhc3MKZnJvbSBkZWNpbWFsIGltcG9ydCBEZWNpbWFsCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKUkVWID0gIjMxMDFjN2Q1MDcyNDE4ZTI4YjkwMDhhNjYzNmJkZTgyYTAwNjg5MmMiCkdTTV9VUkwgPSBmImh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9vcGVuYWkvZ3JhZGUtc2Nob29sLW1hdGgve1JFVn0vZ3JhZGVfc2Nob29sX21hdGgvZGF0YS90ZXN0Lmpzb25sIgpHU01fU0hBMjU2ID0gIjM3MzBkMzEyZjZlMzQ0MDU1OWFjZTQ4ODMxZTUxMDY2YWNhY2E3MzdmNmVhYmVjOTliY2NiOWU0YjNjMzlkMTQiCk1PREVMID0gIkRlZXBTZWVrLVY0LjEtRmxhc2gtMTAxNyIKRU5EUE9JTlQgPSAiL3YxL2NoYXQvY29tcGxldGlvbnMiClRFTVBMQVRFUyA9IHsKICAgICJnc204ayI6ICJTb2x2ZSB0aGUgZm9sbG93aW5nIHByb2JsZW0uIEVuZCB5b3VyIHJlc3BvbnNlIHdpdGggYSBzZXBhcmF0ZSBsaW5lIGNvbnRhaW5pbmcgIyMjIyBmb2xsb3dlZCBieSBvbmx5IHRoZSBudW1lcmljIGFuc3dlci5cblxuIiwKICAgICJncHFhIjogIkNob29zZSB0aGUgc2luZ2xlIGJlc3QgYW5zd2VyLiBFbmQgeW91ciByZXNwb25zZSB3aXRoIGEgc2VwYXJhdGUgbGluZSBjb250YWluaW5nICMjIyMgZm9sbG93ZWQgYnkgb25seSBBLCBCLCBDLCBvciBELlxuXG4iLAp9Ck5VTUJFUiA9IHJlLmNvbXBpbGUociJbKy1dPyg/OlswLTldezEsM30oPzosWzAtOV17M30pK3xbMC05XSspKD86XC5bMC05XSspPyIpCkNBUCA9IDE2IDw8IDIwCgoKY2xhc3MgRmFpbHVyZShFeGNlcHRpb24pOgogICAgIiIiU2FmZSBjYXRlZ29yeSBvbmx5LiBOZXZlciB1c2UgbW9kZWwgb3V0cHV0LCBwYXlsb2FkcyBvciBwYXRocyBhcyBleGNlcHRpb24gdGV4dC4iIiIKCgpAZGF0YWNsYXNzKGZyb3plbj1UcnVlKQpjbGFzcyBTYW1wbGU6CiAgICBsaW5lOiBpbnQKICAgIHByb21wdDogc3RyCiAgICBnb2xkOiBvYmplY3QKCgpkZWYgc2hhKGRhdGE6IGJ5dGVzKSAtPiBzdHI6CiAgICByZXR1cm4gaGFzaGxpYi5zaGEyNTYoZGF0YSkuaGV4ZGlnZXN0KCkKCgpkZWYgZG93bmxvYWQocGF0aDogUGF0aCkgLT4gTm9uZToKICAgIHdpdGggdXJsbGliLnJlcXVlc3QudXJsb3BlbihHU01fVVJMLCB0aW1lb3V0PTYwKSBhcyByZXNwOgogICAgICAgIGRhdGEgPSByZXNwLnJlYWQoMiA8PCAyMCkKICAgIGlmIHNoYShkYXRhKSAhPSBHU01fU0hBMjU2OgogICAgICAgIHJhaXNlIEZhaWx1cmUoImdzbThrX3NoYTI1Nl9taXNtYXRjaCIpCiAgICB3aXRoIHBhdGgub3BlbigieGIiKSBhcyBmOgogICAgICAgIGYud3JpdGUoZGF0YSkKICAgIHByaW50KGpzb24uZHVtcHMoeyJyb3dzIjogMTMxOSwgInNoYTI1NiI6IEdTTV9TSEEyNTZ9KSkKCgpkZWYgbnVtZXJpYyhzOiBzdHIpIC0+IERlY2ltYWwgfCBOb25lOgogICAgcmV0dXJuIERlY2ltYWwocy5yZXBsYWNlKCIsIiwgIiIpKSBpZiBOVU1CRVIuZnVsbG1hdGNoKHMpIGVsc2UgTm9uZQoKCmRlZiBmaW5hbF9hbnN3ZXIoa2luZDogc3RyLCB0ZXh0OiBzdHIpIC0+IG9iamVjdDoKICAgICMgU3RyaWN0IGZpbmFsLWxpbmUgc2NvcmluZyBhdm9pZHMgY291bnRpbmcgaW50ZXJtZWRpYXRlIG51bWJlcnMgaW4gYSB0cnVuY2F0ZWQgcmVwbHkuCiAgICBsYXN0ID0gdGV4dC5zdHJpcCgpLnNwbGl0bGluZXMoKVstMV0gaWYgdGV4dC5zdHJpcCgpIGVsc2UgIiIKICAgIGlmIG5vdCBsYXN0LnN0cmlwKCkuc3RhcnRzd2l0aCgiIyMjIyIpOgogICAgICAgIHJldHVybiBOb25lCiAgICB0YWlsID0gbGFzdC5zdHJpcCgpWzQ6XS5zdHJpcCgpCiAgICBpZiBraW5kID09ICJnc204ayI6CiAgICAgICAgcmV0dXJuIG51bWVyaWModGFpbCkKICAgIHJldHVybiB0YWlsLnVwcGVyKCkgaWYgcmUuZnVsbG1hdGNoKHIiW0EtRGEtZF0iLCB0YWlsKSBlbHNlIE5vbmUKCgpkZWYgZ3BxYShyb3c6IGRpY3QsIGxpbmU6IGludCwgc2VlZDogaW50KSAtPiBTYW1wbGU6CiAgICBxID0gcm93LmdldCgiUXVlc3Rpb24iLCByb3cuZ2V0KCJxdWVzdGlvbiIpKQogICAgaWYgIkNvcnJlY3QgQW5zd2VyIiBpbiByb3c6CiAgICAgICAgbGFiZWxzID0gW3Jvd1siQ29ycmVjdCBBbnN3ZXIiXV0gKyBbCiAgICAgICAgICAgIHJvd1tmIkluY29ycmVjdCBBbnN3ZXIge2l9Il0gZm9yIGkgaW4gcmFuZ2UoMSwgNCkKICAgICAgICBdCiAgICAgICAgIyBTdGFibGUgYWNyb3NzIFB5dGhvbiB2ZXJzaW9ucy4gU2h1ZmZsZSBvbmx5IGZyb20gdGhlIG5hdGl2ZSBzY2hlbWEsIG5ldmVyIHR3aWNlLgogICAgICAgIG9yZGVyID0gc29ydGVkKAogICAgICAgICAgICByYW5nZSg0KSwga2V5PWxhbWJkYSBpOiBzaGEoZiJjaG9pY2VzOntzZWVkfTp7bGluZX06e2l9Ii5lbmNvZGUoKSkKICAgICAgICApCiAgICAgICAgY2hvaWNlcywgZ29sZCA9IFtsYWJlbHNbaV0gZm9yIGkgaW4gb3JkZXJdLCAiQUJDRCJbb3JkZXIuaW5kZXgoMCldCiAgICBlbHNlOgogICAgICAgIGNob2ljZXMgPSByb3dbImNob2ljZXMiXQogICAgICAgIGdvbGQgPSByb3dbImFuc3dlciJdCiAgICAgICAgaWYgdHlwZShnb2xkKSBpcyBpbnQgYW5kIDAgPD0gZ29sZCA8IDQ6CiAgICAgICAgICAgIGdvbGQgPSAiQUJDRCJbZ29sZF0KICAgIGlmICgKICAgICAgICBub3QgaXNpbnN0YW5jZShxLCBzdHIpCiAgICAgICAgb3Igbm90IHEuc3RyaXAoKQogICAgICAgIG9yIG5vdCBpc2luc3RhbmNlKGNob2ljZXMsIGxpc3QpCiAgICAgICAgb3IgbGVuKGNob2ljZXMpICE9IDQKICAgICk6CiAgICAgICAgcmFpc2UgRmFpbHVyZSgiZ3BxYV9xdWVzdGlvbl9vcl9jaG9pY2VzIikKICAgIGlmICgKICAgICAgICBub3QgYWxsKGlzaW5zdGFuY2Uocywgc3RyKSBhbmQgcy5zdHJpcCgpIGZvciBzIGluIGNob2ljZXMpCiAgICAgICAgb3IgbGVuKHtzLnN0cmlwKCkgZm9yIHMgaW4gY2hvaWNlc30pICE9IDQKICAgICk6CiAgICAgICAgcmFpc2UgRmFpbHVyZSgiZ3BxYV9pbnZhbGlkX2Nob2ljZXMiKQogICAgaWYgZ29sZCBub3QgaW4gKCJBIiwgIkIiLCAiQyIsICJEIik6CiAgICAgICAgcmFpc2UgRmFpbHVyZSgiZ3BxYV9hbnN3ZXJfbGFiZWwiKQogICAgcXVlc3Rpb24gPSAoCiAgICAgICAgcS5zdHJpcCgpCiAgICAgICAgKyAiXG4iCiAgICAgICAgKyAiXG4iLmpvaW4oCiAgICAgICAgICAgIGYie2xhYmVsfS4ge2Nob2ljZS5zdHJpcCgpfSIgZm9yIGxhYmVsLCBjaG9pY2UgaW4gemlwKCJBQkNEIiwgY2hvaWNlcykKICAgICAgICApCiAgICApCiAgICByZXR1cm4gU2FtcGxlKGxpbmUsIFRFTVBMQVRFU1siZ3BxYSJdICsgcXVlc3Rpb24sIGdvbGQpCgoKZGVmIGxvYWRfc2FtcGxlcyhhOiBhcmdwYXJzZS5OYW1lc3BhY2UpIC0+IHR1cGxlW2xpc3RbU2FtcGxlXSwgc3RyLCBpbnRdOgogICAgaWYgYS5maWxlLnN0YXQoKS5zdF9zaXplID4gNjQgPDwgMjA6CiAgICAgICAgcmFpc2UgRmFpbHVyZSgiZGF0YXNldF90b29fbGFyZ2UiKQogICAgZGF0YSA9IGEuZmlsZS5yZWFkX2J5dGVzKCkKICAgIGRpZ2VzdCA9IHNoYShkYXRhKQogICAgaWYgYS5kYXRhc2V0ID09ICJnc204ayIgYW5kIGRpZ2VzdCAhPSBHU01fU0hBMjU2OgogICAgICAgIHJhaXNlIEZhaWx1cmUoImdzbThrX3NoYTI1Nl9taXNtYXRjaCIpCiAgICByb3dzID0gW10KICAgIGZvciBsaW5lLCByYXcgaW4gZW51bWVyYXRlKGRhdGEuZGVjb2RlKCJ1dGYtOC1zaWciKS5zcGxpdGxpbmVzKCksIDEpOgogICAgICAgIGlmIG5vdCByYXcuc3RyaXAoKToKICAgICAgICAgICAgY29udGludWUKICAgICAgICB0cnk6CiAgICAgICAgICAgIG9iaiA9IGpzb24ubG9hZHMocmF3KQogICAgICAgICAgICBpZiBhLmRhdGFzZXQgPT0gImdwcWEiOgogICAgICAgICAgICAgICAgcm93cy5hcHBlbmQoZ3BxYShvYmosIGxpbmUsIGEuc2VlZCkpCiAgICAgICAgICAgIGVsc2U6CiAgICAgICAgICAgICAgICBnb2xkID0gZmluYWxfYW5zd2VyKCJnc204ayIsIG9ialsiYW5zd2VyIl0pCiAgICAgICAgICAgICAgICBpZiBnb2xkIGlzIE5vbmU6CiAgICAgICAgICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgidW5yZWNvZ25pemVkX2dzbThrX2dvbGQiKQogICAgICAgICAgICAgICAgcm93cy5hcHBlbmQoCiAgICAgICAgICAgICAgICAgICAgU2FtcGxlKGxpbmUsIFRFTVBMQVRFU1siZ3NtOGsiXSArIG9ialsicXVlc3Rpb24iXS5zdHJpcCgpLCBnb2xkKQogICAgICAgICAgICAgICAgKQogICAgICAgIGV4Y2VwdCAoVHlwZUVycm9yLCBLZXlFcnJvciwgVmFsdWVFcnJvciwgQXR0cmlidXRlRXJyb3IsIEZhaWx1cmUpOgogICAgICAgICAgICByYWlzZSBGYWlsdXJlKGYiaW52YWxpZF9kYXRhc2V0X2xpbmVfe2xpbmV9IikgZnJvbSBOb25lCiAgICBpZiBub3Qgcm93cyBvciAoYS5kYXRhc2V0ID09ICJnc204ayIgYW5kIGxlbihyb3dzKSAhPSAxMzE5KToKICAgICAgICByYWlzZSBGYWlsdXJlKCJ1bmV4cGVjdGVkX2RhdGFzZXRfc2l6ZSIpCiAgICBpZiBhLmxpbWl0ID4gbGVuKHJvd3MpOgogICAgICAgIHJhaXNlIEZhaWx1cmUoImxpbWl0X2V4Y2VlZHNfZGF0YXNldF9zaXplIikKICAgIGlmIGEuc2h1ZmZsZToKICAgICAgICByb3dzLnNvcnQoa2V5PWxhbWJkYSBzOiBzaGEoZiJvcmRlcjp7YS5zZWVkfTp7cy5saW5lfSIuZW5jb2RlKCkpKQogICAgcmV0dXJuIHJvd3NbOiBhLmxpbWl0IG9yIE5vbmVdLCBkaWdlc3QsIGxlbihyb3dzKQoKCmRlZiBwYXlsb2FkKGE6IGFyZ3BhcnNlLk5hbWVzcGFjZSwgc2FtcGxlOiBTYW1wbGUpIC0+IGJ5dGVzOgogICAgcmV0dXJuIGpzb24uZHVtcHMoCiAgICAgICAgewogICAgICAgICAgICAibW9kZWwiOiBhLm1vZGVsLAogICAgICAgICAgICAibWVzc2FnZXMiOiBbeyJyb2xlIjogInVzZXIiLCAiY29udGVudCI6IHNhbXBsZS5wcm9tcHR9XSwKICAgICAgICAgICAgInRoaW5raW5nIjogeyJ0eXBlIjogImRpc2FibGVkIn0sCiAgICAgICAgICAgICJ0ZW1wZXJhdHVyZSI6IDAsCiAgICAgICAgICAgICJzdHJlYW0iOiBUcnVlLAogICAgICAgICAgICAic3RyZWFtX29wdGlvbnMiOiB7ImluY2x1ZGVfdXNhZ2UiOiBUcnVlfSwKICAgICAgICAgICAgIm1heF90b2tlbnMiOiBhLm1heF90b2tlbnMsCiAgICAgICAgfSwKICAgICAgICBlbnN1cmVfYXNjaWk9RmFsc2UsCiAgICAgICAgc2VwYXJhdG9ycz0oIiwiLCAiOiIpLAogICAgKS5lbmNvZGUoKQoKCmRlZiBzc2Uoc3RyZWFtLCBkZWFkbGluZTogZmxvYXQpOgogICAgcGllY2VzID0gW10KICAgIHJlbWFpbmluZyA9IENBUAogICAgd2hpbGUgVHJ1ZToKICAgICAgICBpZiB0aW1lLnBlcmZfY291bnRlcigpID4gZGVhZGxpbmU6CiAgICAgICAgICAgIHJhaXNlIEZhaWx1cmUoImRlYWRsaW5lIikKICAgICAgICByYXcgPSBzdHJlYW0ucmVhZGxpbmUoMSA8PCAyMCkKICAgICAgICBpZiBub3QgcmF3OgogICAgICAgICAgICBpZiBwaWVjZXM6CiAgICAgICAgICAgICAgICByYWlzZSBGYWlsdXJlKCJicm9rZW5fc3NlX2ZyYW1lIikKICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgcmVtYWluaW5nIC09IGxlbihyYXcpCiAgICAgICAgaWYgcmVtYWluaW5nIDwgMCBvciBub3QgcmF3LmVuZHN3aXRoKGIiXG4iKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgic3NlX3NpemVfb3JfdHJ1bmNhdGlvbiIpCiAgICAgICAgbGluZSA9IHJhdy5yc3RyaXAoYiJcclxuIikKICAgICAgICBpZiBub3QgbGluZToKICAgICAgICAgICAgaWYgcGllY2VzOgogICAgICAgICAgICAgICAgeWllbGQgYiJcbiIuam9pbihwaWVjZXMpCiAgICAgICAgICAgICAgICBwaWVjZXMgPSBbXQogICAgICAgIGVsaWYgbGluZS5zdGFydHN3aXRoKGIiZGF0YToiKToKICAgICAgICAgICAgcGllY2VzLmFwcGVuZChsaW5lWzU6XS5sc3RyaXAoKSkKICAgICAgICBlbGlmIG5vdCBsaW5lLnN0YXJ0c3dpdGgoKGIiOiIsIGIiaWQ6IiwgYiJldmVudDoiLCBiInJldHJ5OiIpKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgiYmFkX3NzZV9saW5lIikKCgpkZWYgcGFyc2Uoc3RyZWFtLCBhOiBhcmdwYXJzZS5OYW1lc3BhY2UsIHN0YXJ0OiBmbG9hdCkgLT4gdHVwbGVbZGljdCwgc3RyXToKICAgIGZpbmlzaCA9IHVzYWdlID0gdHRmdCA9IE5vbmUKICAgIHRleHRzID0gW10KICAgIGZvciBkYXRhIGluIHNzZShzdHJlYW0sIHN0YXJ0ICsgYS50aW1lb3V0KToKICAgICAgICBpZiBkYXRhID09IGIiW0RPTkVdIjoKICAgICAgICAgICAgYnJlYWsKICAgICAgICBvYmogPSBqc29uLmxvYWRzKGRhdGEuZGVjb2RlKCJ1dGY4IikpCiAgICAgICAgaWYgbm90IGlzaW5zdGFuY2Uob2JqLCBkaWN0KSBvciAiZXJyb3IiIGluIG9iajoKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgic3RyZWFtX2Vycm9yIikKICAgICAgICBpZiBvYmouZ2V0KCJtb2RlbCIsIGEubW9kZWwpICE9IGEubW9kZWw6CiAgICAgICAgICAgIHJhaXNlIEZhaWx1cmUoIm1vZGVsX21pc21hdGNoIikKICAgICAgICBjaG9pY2VzID0gb2JqLmdldCgiY2hvaWNlcyIpCiAgICAgICAgaWYgb2JqLmdldCgidXNhZ2UiKSBpcyBub3QgTm9uZToKICAgICAgICAgICAgaWYgdXNhZ2UgaXMgbm90IE5vbmU6CiAgICAgICAgICAgICAgICByYWlzZSBGYWlsdXJlKCJkdXBsaWNhdGVfdXNhZ2UiKQogICAgICAgICAgICB1c2FnZSA9IG9ialsidXNhZ2UiXQogICAgICAgIGlmIGNob2ljZXMgPT0gW10gYW5kIG9iai5nZXQoInVzYWdlIikgaXMgbm90IE5vbmU6CiAgICAgICAgICAgIGNvbnRpbnVlCiAgICAgICAgaWYgZmluaXNoIG9yIG5vdCBpc2luc3RhbmNlKGNob2ljZXMsIGxpc3QpIG9yIGxlbihjaG9pY2VzKSAhPSAxOgogICAgICAgICAgICByYWlzZSBGYWlsdXJlKCJiYWRfY2hvaWNlcyIpCiAgICAgICAgY2hvaWNlID0gY2hvaWNlc1swXQogICAgICAgIGRlbHRhID0gY2hvaWNlWyJkZWx0YSJdCiAgICAgICAgaWYgKAogICAgICAgICAgICBjaG9pY2UuZ2V0KCJpbmRleCIpICE9IDAKICAgICAgICAgICAgb3IgZGVsdGEuZ2V0KCJ0b29sX2NhbGxzIikKICAgICAgICAgICAgb3IgZGVsdGEuZ2V0KCJyZWFzb25pbmdfY29udGVudCIpCiAgICAgICAgKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgidW5leHBlY3RlZF9kZWx0YSIpCiAgICAgICAgcGllY2UgPSBkZWx0YS5nZXQoImNvbnRlbnQiKQogICAgICAgIGlmIHBpZWNlIGlzIG5vdCBOb25lIGFuZCBub3QgaXNpbnN0YW5jZShwaWVjZSwgc3RyKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgiYmFkX2NvbnRlbnQiKQogICAgICAgIGlmIHBpZWNlOgogICAgICAgICAgICBpZiB0dGZ0IGlzIE5vbmU6CiAgICAgICAgICAgICAgICB0dGZ0ID0gKHRpbWUucGVyZl9jb3VudGVyKCkgLSBzdGFydCkgKiAxMDAwCiAgICAgICAgICAgIHRleHRzLmFwcGVuZChwaWVjZSkKICAgICAgICBmaW5pc2ggPSBjaG9pY2UuZ2V0KCJmaW5pc2hfcmVhc29uIikKICAgICAgICBpZiBmaW5pc2ggbm90IGluIChOb25lLCAic3RvcCIsICJsZW5ndGgiKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgidW5leHBlY3RlZF9maW5pc2hfcmVhc29uIikKICAgIGVsc2U6CiAgICAgICAgcmFpc2UgRmFpbHVyZSgibWlzc2luZ19kb25lIikKICAgIGlmIG5vdCBmaW5pc2ggb3Igbm90IGlzaW5zdGFuY2UodXNhZ2UsIGRpY3QpOgogICAgICAgIHJhaXNlIEZhaWx1cmUoIm1pc3NpbmdfZmluaXNoX29yX3VzYWdlIikKICAgIGlucCwgb3V0ID0gdXNhZ2UuZ2V0KCJwcm9tcHRfdG9rZW5zIiksIHVzYWdlLmdldCgiY29tcGxldGlvbl90b2tlbnMiKQogICAgaWYgKAogICAgICAgIHR5cGUoaW5wKSBpcyBub3QgaW50CiAgICAgICAgb3IgdHlwZShvdXQpIGlzIG5vdCBpbnQKICAgICAgICBvciBpbnAgPCAxCiAgICAgICAgb3Igbm90IDEgPD0gb3V0IDw9IGEubWF4X3Rva2VucwogICAgICAgIG9yIHVzYWdlLmdldCgidG90YWxfdG9rZW5zIikgIT0gaW5wICsgb3V0CiAgICApOgogICAgICAgIHJhaXNlIEZhaWx1cmUoImludmFsaWRfdXNhZ2UiKQogICAgZGV0YWlscyA9IHVzYWdlLmdldCgicHJvbXB0X3Rva2Vuc19kZXRhaWxzIikKICAgIGlmIGRldGFpbHMgaXMgbm90IE5vbmUgYW5kIG5vdCBpc2luc3RhbmNlKGRldGFpbHMsIGRpY3QpOgogICAgICAgIHJhaXNlIEZhaWx1cmUoImludmFsaWRfY2FjaGVfZGV0YWlscyIpCiAgICBjYWNoZWQgPSAoZGV0YWlscyBvciB7fSkuZ2V0KCJjYWNoZWRfdG9rZW5zIikKICAgIGlmIGNhY2hlZCBpcyBub3QgTm9uZSBhbmQgKHR5cGUoY2FjaGVkKSBpcyBub3QgaW50IG9yIG5vdCAwIDw9IGNhY2hlZCA8PSBpbnApOgogICAgICAgIHJhaXNlIEZhaWx1cmUoImludmFsaWRfY2FjaGVfdG9rZW5zIikKICAgIHJldHVybiB7CiAgICAgICAgInByb21wdF90b2tlbnMiOiBpbnAsCiAgICAgICAgImNvbXBsZXRpb25fdG9rZW5zIjogb3V0LAogICAgICAgICJjYWNoZWRfdG9rZW5zIjogY2FjaGVkLAogICAgICAgICJ0dGZ0X21zIjogdHRmdCwKICAgICAgICAiZmluaXNoX3JlYXNvbiI6IGZpbmlzaCwKICAgIH0sICIiLmpvaW4odGV4dHMpCgoKZGVmIG9uZShhOiBhcmdwYXJzZS5OYW1lc3BhY2UsIHNhbXBsZTogU2FtcGxlLCBpbmRleDogaW50KSAtPiBkaWN0OgogICAgYm9keSA9IHBheWxvYWQoYSwgc2FtcGxlKQogICAgaGVhZGVycyA9IHsiQ29udGVudC1UeXBlIjogImFwcGxpY2F0aW9uL2pzb24iLCAiQWNjZXB0IjogInRleHQvZXZlbnQtc3RyZWFtIn0KICAgIHNlY3JldCA9IG9zLmVudmlyb24uZ2V0KCJERUVQSU5GRVJfQVBJX0tFWSIpCiAgICBpZiBzZWNyZXQ6CiAgICAgICAgaGVhZGVyc1siQXV0aG9yaXphdGlvbiJdID0gIkJlYXJlciAiICsgc2VjcmV0CiAgICByb3cgPSB7ImluZGV4IjogaW5kZXgsICJzb3VyY2VfbGluZSI6IHNhbXBsZS5saW5lLCAib2siOiBGYWxzZX0KICAgICMgRml4ZWQgbG9vcGJhY2sgb25seSwgbm8gcHJveHksIG5vIHJlZGlyZWN0LCBubyBmb3J3YXJkZWQgY3JlZGVudGlhbHMuCiAgICBjb25uID0gaHR0cC5jbGllbnQuSFRUUENvbm5lY3Rpb24oIjEyNy4wLjAuMSIsIGEucG9ydCwgdGltZW91dD1hLnRpbWVvdXQpCiAgICBzdGFydCA9IHRpbWUucGVyZl9jb3VudGVyKCkKICAgIHRyeToKICAgICAgICBjb25uLnJlcXVlc3QoIlBPU1QiLCBFTkRQT0lOVCwgYm9keT1ib2R5LCBoZWFkZXJzPWhlYWRlcnMpCiAgICAgICAgd2l0aCBjb25uLmdldHJlc3BvbnNlKCkgYXMgcjoKICAgICAgICAgICAgaWYgci5zdGF0dXMgIT0gMjAwOgogICAgICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgiaHR0cF8iICsgc3RyKHIuc3RhdHVzKSkKICAgICAgICAgICAgaWYgci5oZWFkZXJzLmdldF9jb250ZW50X3R5cGUoKSAhPSAidGV4dC9ldmVudC1zdHJlYW0iOgogICAgICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgid3JvbmdfY29udGVudF90eXBlIikKICAgICAgICAgICAgbWV0cmljcywgdGV4dCA9IHBhcnNlKHIsIGEsIHN0YXJ0KQogICAgICAgIHJvdy51cGRhdGUob2s9VHJ1ZSwgKiptZXRyaWNzKQogICAgICAgIGlmIGEubW9kZSA9PSAiYWNjdXJhY3kiIGFuZCBzYW1wbGUubGluZToKICAgICAgICAgICAgcGFyc2VkID0gKAogICAgICAgICAgICAgICAgZmluYWxfYW5zd2VyKGEuZGF0YXNldCwgdGV4dCkKICAgICAgICAgICAgICAgIGlmIHJvd1siZmluaXNoX3JlYXNvbiJdID09ICJzdG9wIgogICAgICAgICAgICAgICAgZWxzZSBOb25lCiAgICAgICAgICAgICkKICAgICAgICAgICAgcm93LnVwZGF0ZSgKICAgICAgICAgICAgICAgIGV4dHJhY3RlZD1wYXJzZWQgaXMgbm90IE5vbmUsCiAgICAgICAgICAgICAgICBjb3JyZWN0PXBhcnNlZCBpcyBub3QgTm9uZSBhbmQgcGFyc2VkID09IHNhbXBsZS5nb2xkLAogICAgICAgICAgICApCiAgICBleGNlcHQgRmFpbHVyZSBhcyBlcnI6CiAgICAgICAgcm93WyJlcnJvciJdID0gc3RyKGVycikKICAgIGV4Y2VwdCBUaW1lb3V0RXJyb3I6CiAgICAgICAgcm93WyJlcnJvciJdID0gInRpbWVvdXQiCiAgICBleGNlcHQgKE9TRXJyb3IsIGh0dHAuY2xpZW50LkhUVFBFeGNlcHRpb24pOgogICAgICAgIHJvd1siZXJyb3IiXSA9ICJjb25uZWN0aW9uX29yX3Byb3RvY29sIgogICAgZXhjZXB0IChUeXBlRXJyb3IsIEF0dHJpYnV0ZUVycm9yLCBLZXlFcnJvciwgVmFsdWVFcnJvciwgUmVjdXJzaW9uRXJyb3IpOgogICAgICAgIHJvd1siZXJyb3IiXSA9ICJtYWxmb3JtZWRfc3RyZWFtIgogICAgZmluYWxseToKICAgICAgICBjb25uLmNsb3NlKCkKICAgICAgICByb3dbImR1cmF0aW9uX21zIl0gPSAodGltZS5wZXJmX2NvdW50ZXIoKSAtIHN0YXJ0KSAqIDEwMDAKICAgIHJldHVybiByb3cKCgpkZWYgcXVhbnRpbGUodmFsdWVzOiBsaXN0W2Zsb2F0XSwgcTogZmxvYXQpIC0+IGZsb2F0IHwgTm9uZToKICAgIGlmIG5vdCB2YWx1ZXM6CiAgICAgICAgcmV0dXJuIE5vbmUKICAgIHZhbHMgPSBzb3J0ZWQodmFsdWVzKQogICAgcG9zID0gKGxlbih2YWxzKSAtIDEpICogcQogICAgbGVmdCA9IG1hdGguZmxvb3IocG9zKQogICAgcmV0dXJuIHZhbHNbbGVmdF0gKyAocG9zIC0gbGVmdCkgKiAodmFsc1ttYXRoLmNlaWwocG9zKV0gLSB2YWxzW2xlZnRdKQoKCmRlZiBzdW1tYXJpemUocm93czogbGlzdFtkaWN0XSwgd2FsbDogZmxvYXQsIGE6IGFyZ3BhcnNlLk5hbWVzcGFjZSkgLT4gZGljdDoKICAgIG9rID0gW3IgZm9yIHIgaW4gcm93cyBpZiByWyJvayJdXQogICAgZmlyc3QgPSBbclsidHRmdF9tcyJdIGZvciByIGluIG9rIGlmIHJbInR0ZnRfbXMiXSBpcyBub3QgTm9uZV0KICAgIGNhY2hlZCA9IFtyWyJjYWNoZWRfdG9rZW5zIl0gZm9yIHIgaW4gb2sgaWYgclsiY2FjaGVkX3Rva2VucyJdIGlzIG5vdCBOb25lXQogICAgbl9pbiA9IHN1bShyWyJwcm9tcHRfdG9rZW5zIl0gZm9yIHIgaW4gb2spCiAgICBuX291dCA9IHN1bShyWyJjb21wbGV0aW9uX3Rva2VucyJdIGZvciByIGluIG9rKQogICAgbl9oaXQgPSBzdW0oY2FjaGVkKSBpZiBvayBhbmQgbGVuKGNhY2hlZCkgPT0gbGVuKG9rKSBlbHNlIE5vbmUKICAgIHN0YXRzID0gewogICAgICAgICJyZXF1ZXN0cyI6IGxlbihyb3dzKSwKICAgICAgICAic3VjY2VlZGVkIjogbGVuKG9rKSwKICAgICAgICAiZmFpbGVkIjogbGVuKHJvd3MpIC0gbGVuKG9rKSwKICAgICAgICAic2Vjb25kcyI6IHdhbGwsCiAgICAgICAgImVycm9ycyI6IGRpY3QoQ291bnRlcihyWyJlcnJvciJdIGZvciByIGluIHJvd3MgaWYgbm90IHJbIm9rIl0pKSwKICAgICAgICAidHJ1bmNhdGVkIjogc3VtKHJbImZpbmlzaF9yZWFzb24iXSA9PSAibGVuZ3RoIiBmb3IgciBpbiBvayksCiAgICAgICAgImVtcHR5X291dHB1dHMiOiBsZW4ob2spIC0gbGVuKGZpcnN0KSwKICAgICAgICAicHJvbXB0X3Rva2VucyI6IG5faW4sCiAgICAgICAgImNvbXBsZXRpb25fdG9rZW5zIjogbl9vdXQsCiAgICAgICAgImNhY2hlZF90b2tlbnMiOiBuX2hpdCwKICAgICAgICAiY2FjaGVfc2FtcGxlcyI6IGxlbihjYWNoZWQpLAogICAgICAgICJjYWNoZV9oaXRfZnJhY3Rpb24iOiBuX2hpdCAvIG5faW4gaWYgbl9oaXQgaXMgbm90IE5vbmUgZWxzZSBOb25lLAogICAgICAgICJ0dGZ0X3NhbXBsZXMiOiBsZW4oZmlyc3QpLAogICAgICAgICJ0dGZ0X3A1MF9tcyI6IHF1YW50aWxlKGZpcnN0LCAwLjUpLAogICAgICAgICJ0dGZ0X3A5MF9tcyI6IHF1YW50aWxlKGZpcnN0LCAwLjkpLAogICAgICAgICJyZXF1ZXN0c19wZXJfcyI6IGxlbihvaykgLyB3YWxsLAogICAgfQogICAgZm9yIGtleSwgbnVtIGluICgKICAgICAgICAoImlucHV0Iiwgbl9pbiksCiAgICAgICAgKCJvdXRwdXQiLCBuX291dCksCiAgICAgICAgKCJ0b3RhbCIsIG5faW4gKyBuX291dCksCiAgICAgICAgKCJ1bmNhY2hlZF9pbnB1dCIsIG5faW4gLSBuX2hpdCBpZiBuX2hpdCBpcyBub3QgTm9uZSBlbHNlIE5vbmUpLAogICAgKToKICAgICAgICBzdGF0c1trZXkgKyAiX3RwcyJdID0gbnVtIC8gd2FsbCBpZiBudW0gaXMgbm90IE5vbmUgZWxzZSBOb25lCiAgICAgICAgc3RhdHNba2V5ICsgIl90cHNfcGVyX2RldmljZSJdID0gKAogICAgICAgICAgICBudW0gLyB3YWxsIC8gYS5kZXZpY2VzIGlmIG51bSBpcyBub3QgTm9uZSBlbHNlIE5vbmUKICAgICAgICApCiAgICBmb3Iga2V5IGluIFsiZHVyYXRpb25fbXMiLCAicHJvbXB0X3Rva2VucyIsICJjb21wbGV0aW9uX3Rva2VucyJdOgogICAgICAgIHZhbHMgPSBbcltrZXldIGZvciByIGluIG9rXQogICAgICAgIHN0YXRzW2tleSArICJfcDUwIl0gPSBxdWFudGlsZSh2YWxzLCAwLjUpCiAgICAgICAgc3RhdHNba2V5ICsgIl9wOTAiXSA9IHF1YW50aWxlKHZhbHMsIDAuOSkKICAgIGlmIGEudG9rZW5fYmFzZWQ6CiAgICAgICAgYXBwbGljYWJsZSA9IFsKICAgICAgICAgICAgciBmb3IgciBpbiBvayBpZiByWyJ0dGZ0X21zIl0gaXMgbm90IE5vbmUgYW5kIHJbImNvbXBsZXRpb25fdG9rZW5zIl0gPiAxCiAgICAgICAgXQogICAgICAgIGNvdW50ID0gc3VtKHJbImNvbXBsZXRpb25fdG9rZW5zIl0gLSAxIGZvciByIGluIGFwcGxpY2FibGUpCiAgICAgICAgc3RhdHNbImVzdGltYXRlZF90b2tlbl93ZWlnaHRlZF90cG90X21zIl0gPSAoCiAgICAgICAgICAgIHN1bShyWyJkdXJhdGlvbl9tcyJdIC0gclsidHRmdF9tcyJdIGZvciByIGluIGFwcGxpY2FibGUpIC8gY291bnQKICAgICAgICAgICAgaWYgY291bnQKICAgICAgICAgICAgZWxzZSBOb25lCiAgICAgICAgKQogICAgICAgIHN0YXRzWyJlc3RpbWF0ZWRfdHBvdF9zYW1wbGVzIl0gPSBsZW4oYXBwbGljYWJsZSkKICAgIGlmIGEubW9kZSA9PSAiYWNjdXJhY3kiOgogICAgICAgIGZvdW5kID0gc3VtKHJbImV4dHJhY3RlZCJdIGZvciByIGluIG9rKQogICAgICAgIGNvcnJlY3QgPSBzdW0oclsiY29ycmVjdCJdIGZvciByIGluIG9rKQogICAgICAgIHN0YXRzLnVwZGF0ZSgKICAgICAgICAgICAgZXh0cmFjdGVkPWZvdW5kLAogICAgICAgICAgICBjb3JyZWN0PWNvcnJlY3QsCiAgICAgICAgICAgIGFjY3VyYWN5PWNvcnJlY3QgLyBsZW4ocm93cyksCiAgICAgICAgICAgIGV4dHJhY3Rpb25fcmF0ZT1mb3VuZCAvIGxlbihyb3dzKSwKICAgICAgICAgICAgYWNjdXJhY3lfZ2l2ZW5fZXh0cmFjdGVkPWNvcnJlY3QgLyBmb3VuZCBpZiBmb3VuZCBlbHNlIE5vbmUsCiAgICAgICAgKQogICAgcmV0dXJuIHN0YXRzCgoKZGVmIHJ1bihhOiBhcmdwYXJzZS5OYW1lc3BhY2UpIC0+IGRpY3Q6CiAgICBzYW1wbGVzLCBkaWdlc3QsIGNvdW50ID0gbG9hZF9zYW1wbGVzKGEpCiAgICBrZXkgPSBvcy5lbnZpcm9uLmdldCgiREVFUElORkVSX0FQSV9LRVkiLCAiIikKICAgIGlmIGFueShub3QgMzMgPD0gb3JkKGMpIDw9IDEyNiBmb3IgYyBpbiBrZXkpOgogICAgICAgIHJhaXNlIEZhaWx1cmUoImJhZF9hcGlfa2V5IikKICAgIHNldHVwID0ge2s6IHYgZm9yIGssIHYgaW4gdmFycyhhKS5pdGVtcygpIGlmIGsgbm90IGluICgiZmlsZSIsICJvdXRwdXQiLCAiY29tbWFuZCIpfQogICAgc2V0dXAudXBkYXRlKAogICAgICAgIGRhdGFzZXRfc2hhMjU2PWRpZ2VzdCwKICAgICAgICBhdmFpbGFibGVfcm93cz1jb3VudCwKICAgICAgICBtZWFzdXJlZF9yb3dzPWxlbihzYW1wbGVzKSwKICAgICAgICB0ZW1wZXJhdHVyZT0wLAogICAgICAgIHRoaW5raW5nPSJkaXNhYmxlZCIsCiAgICAgICAgZW5kcG9pbnQ9Imh0dHA6Ly8xMjcuMC4wLjE6IiArIHN0cihhLnBvcnQpICsgRU5EUE9JTlQsCiAgICAgICAgdGVtcGxhdGVfc2hhMjU2PXNoYShURU1QTEFURVNbYS5kYXRhc2V0XS5lbmNvZGUoKSksCiAgICAgICAgZGF0YXNldF9yZXZpc2lvbj1SRVYgaWYgYS5kYXRhc2V0ID09ICJnc204ayIgZWxzZSBOb25lLAogICAgKQogICAgcmVzdWx0ID0gewogICAgICAgICJmb3JtYXQiOiAiZGktcmVhbC1zc2UtdjEiLAogICAgICAgICJvayI6IEZhbHNlLAogICAgICAgICJzZXR0aW5ncyI6IHNldHVwLAogICAgICAgICJ3YXJtdXAiOiBbXSwKICAgICAgICAicmVxdWVzdHMiOiBbXSwKICAgICAgICAic3VtbWFyeSI6IHt9LAogICAgfQogICAgd2l0aCBjb25jdXJyZW50LmZ1dHVyZXMuVGhyZWFkUG9vbEV4ZWN1dG9yKG1heF93b3JrZXJzPWEuY29uY3VycmVuY3kpIGFzIHBvb2w6CgogICAgICAgIGRlZiBzdWJtaXQoaXRlbXMpOgogICAgICAgICAgICByZXR1cm4gbGlzdCgKICAgICAgICAgICAgICAgIHBvb2wubWFwKGxhbWJkYSBwYWlyOiBvbmUoYSwgcGFpclsxXSwgcGFpclswXSksIGVudW1lcmF0ZShpdGVtcykpCiAgICAgICAgICAgICkKCiAgICAgICAgd2FybSA9IFsKICAgICAgICAgICAgU2FtcGxlKDAsIGYiV2FybS11cCByZXF1ZXN0IHtpfS4gV3JpdGUgYSBzaG9ydCBncmVldGluZy4iLCBOb25lKQogICAgICAgICAgICBmb3IgaSBpbiByYW5nZShhLndhcm11cCkKICAgICAgICBdCiAgICAgICAgcmVzdWx0WyJ3YXJtdXAiXSA9IHN1Ym1pdCh3YXJtKQogICAgICAgIGlmIG5vdCBhbGwoclsib2siXSBmb3IgciBpbiByZXN1bHRbIndhcm11cCJdKToKICAgICAgICAgICAgcmVzdWx0WyJ3YXJtdXBfZmFpbGVkIl0gPSBUcnVlCiAgICAgICAgICAgIHJldHVybiByZXN1bHQKICAgICAgICBzdGFydCA9IHRpbWUucGVyZl9jb3VudGVyKCkKICAgICAgICByZXN1bHRbInJlcXVlc3RzIl0gPSBzdWJtaXQoc2FtcGxlcykKICAgICAgICB3YWxsID0gdGltZS5wZXJmX2NvdW50ZXIoKSAtIHN0YXJ0CiAgICByZXN1bHRbInN1bW1hcnkiXSA9IHN1bW1hcml6ZShyZXN1bHRbInJlcXVlc3RzIl0sIHdhbGwsIGEpCiAgICByZXN1bHRbIm9rIl0gPSBhbGwoclsib2siXSBmb3IgciBpbiByZXN1bHRbInJlcXVlc3RzIl0pCiAgICByZXR1cm4gcmVzdWx0CgoKZGVmIG1haW4oYXJndjogbGlzdFtzdHJdIHwgTm9uZSA9IE5vbmUpIC0+IGludDoKICAgIHAgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcihkZXNjcmlwdGlvbj1fX2RvY19fLCBhbGxvd19hYmJyZXY9RmFsc2UpCiAgICBzdWIgPSBwLmFkZF9zdWJwYXJzZXJzKGRlc3Q9ImNvbW1hbmQiLCByZXF1aXJlZD1UcnVlKQogICAgZmV0Y2ggPSBzdWIuYWRkX3BhcnNlcigKICAgICAgICAiZmV0Y2giLCBoZWxwPSJEb3dubG9hZCBwaW5uZWQgb2ZmaWNpYWwgR1NNOEsgbWFpbiB0ZXN0IEpTT05MIG9ubHkiCiAgICApCiAgICBmZXRjaC5hZGRfYXJndW1lbnQoIi0tb3V0cHV0IiwgdHlwZT1QYXRoLCByZXF1aXJlZD1UcnVlKQogICAgYmVuY2ggPSBzdWIuYWRkX3BhcnNlcigicnVuIiwgaGVscD0iU2VuZCBsb2NhbCBjaGF0IHJlcXVlc3RzIHRvIGEgbG9vcGJhY2sgc2VydmljZSIpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0tZGF0YXNldCIsIGNob2ljZXM9KCJnc204ayIsICJncHFhIiksIHJlcXVpcmVkPVRydWUpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0tZmlsZSIsIHR5cGU9UGF0aCwgcmVxdWlyZWQ9VHJ1ZSkKICAgIGJlbmNoLmFkZF9hcmd1bWVudCgiLS1tb2RlIiwgY2hvaWNlcz0oInNwZWVkIiwgImFjY3VyYWN5IiksIHJlcXVpcmVkPVRydWUpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0tbGltaXQiLCB0eXBlPWludCwgZGVmYXVsdD0wLCBoZWxwPSIwIHVzZXMgYWxsIHJvd3MiKQogICAgYmVuY2guYWRkX2FyZ3VtZW50KCItLWNvbmN1cnJlbmN5IiwgdHlwZT1pbnQsIGRlZmF1bHQ9OCkKICAgIGJlbmNoLmFkZF9hcmd1bWVudCgiLS1tYXgtdG9rZW5zIiwgdHlwZT1pbnQpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0td2FybXVwIiwgdHlwZT1pbnQsIGRlZmF1bHQ9NCkKICAgIGJlbmNoLmFkZF9hcmd1bWVudCgiLS1zZWVkIiwgdHlwZT1pbnQsIGRlZmF1bHQ9NDIpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0tc2h1ZmZsZSIsIGFjdGlvbj0ic3RvcmVfdHJ1ZSIpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoCiAgICAgICAgIi0tdG9rZW4tYmFzZWQiLAogICAgICAgIGFjdGlvbj0ic3RvcmVfdHJ1ZSIsCiAgICAgICAgaGVscD0iQWxzbyBlc3RpbWF0ZSB0b2tlbi13ZWlnaHRlZCBUUE9UIGZyb20gdXNhZ2UiLAogICAgKQogICAgYmVuY2guYWRkX2FyZ3VtZW50KCItLWRldmljZXMiLCB0eXBlPWludCwgZGVmYXVsdD04KQogICAgYmVuY2guYWRkX2FyZ3VtZW50KCItLXRpbWVvdXQiLCB0eXBlPWZsb2F0LCBkZWZhdWx0PTYwMCkKICAgIGJlbmNoLmFkZF9hcmd1bWVudCgiLS1wb3J0IiwgdHlwZT1pbnQsIGRlZmF1bHQ9MTgwODgpCiAgICBiZW5jaC5hZGRfYXJndW1lbnQoIi0tbW9kZWwiLCBkZWZhdWx0PU1PREVMKQogICAgYmVuY2guYWRkX2FyZ3VtZW50KCItLW91dHB1dCIsIHR5cGU9UGF0aCwgcmVxdWlyZWQ9VHJ1ZSkKICAgIGEgPSBwLnBhcnNlX2FyZ3MoYXJndikKICAgIHRyeToKICAgICAgICBpZiBhLm91dHB1dC5leGlzdHMoKToKICAgICAgICAgICAgcmFpc2UgRmFpbHVyZSgib3V0cHV0X2V4aXN0c19jaG9vc2VfbmV3X3BhdGgiKQogICAgICAgIGlmIGEuY29tbWFuZCA9PSAiZmV0Y2giOgogICAgICAgICAgICBkb3dubG9hZChhLm91dHB1dCkKICAgICAgICAgICAgcmV0dXJuIDAKICAgICAgICBpZiBhLm1heF90b2tlbnMgaXMgTm9uZToKICAgICAgICAgICAgYS5tYXhfdG9rZW5zID0gMzIgaWYgYS5tb2RlID09ICJzcGVlZCIgZWxzZSAxMDI0CiAgICAgICAgaWYgbm90ICgKICAgICAgICAgICAgMSA8PSBhLmNvbmN1cnJlbmN5IDw9IDUxMgogICAgICAgICAgICBhbmQgMSA8PSBhLm1heF90b2tlbnMgPD0gMTA0ODU3NgogICAgICAgICAgICBhbmQgMCA8PSBhLndhcm11cCA8PSA1MTIKICAgICAgICAgICAgYW5kIDEgPD0gYS5wb3J0IDw9IDY1NTM1CiAgICAgICAgICAgIGFuZCBhLmxpbWl0ID49IDAKICAgICAgICAgICAgYW5kIGEuZGV2aWNlcyA+PSAxCiAgICAgICAgICAgIGFuZCAwIDwgYS50aW1lb3V0IDwgbWF0aC5pbmYKICAgICAgICAgICAgYW5kIGEubW9kZWwuc3RyaXAoKQogICAgICAgICk6CiAgICAgICAgICAgIHJhaXNlIEZhaWx1cmUoImludmFsaWRfYXJndW1lbnRzIikKICAgICAgICByZXN1bHQgPSBydW4oYSkKICAgICAgICB3aXRoIGEub3V0cHV0Lm9wZW4oIngiLCBlbmNvZGluZz0idXRmLTgiKSBhcyBmOgogICAgICAgICAgICBqc29uLmR1bXAocmVzdWx0LCBmLCBpbmRlbnQ9MiwgYWxsb3dfbmFuPUZhbHNlKQogICAgICAgICAgICBmLndyaXRlKCJcbiIpCiAgICAgICAgcHJpbnQoCiAgICAgICAgICAgIGpzb24uZHVtcHMoCiAgICAgICAgICAgICAgICB7azogdiBmb3IgaywgdiBpbiByZXN1bHQuaXRlbXMoKSBpZiBrICE9ICJyZXF1ZXN0cyJ9LAogICAgICAgICAgICAgICAgaW5kZW50PTIsCiAgICAgICAgICAgICAgICBhbGxvd19uYW49RmFsc2UsCiAgICAgICAgICAgICkKICAgICAgICApCiAgICAgICAgcmV0dXJuIDAgaWYgcmVzdWx0WyJvayJdIGVsc2UgMQogICAgZXhjZXB0IEZhaWx1cmUgYXMgZXJyOgogICAgICAgIHByaW50KHN0cihlcnIpLCBmaWxlPXN5cy5zdGRlcnIpCiAgICBleGNlcHQgKE9TRXJyb3IsIFVuaWNvZGVFcnJvciwgVmFsdWVFcnJvcik6CiAgICAgICAgcHJpbnQoIkkvTywgZG93bmxvYWQgb3IgZW5jb2RpbmcgZXJyb3IiLCBmaWxlPXN5cy5zdGRlcnIpCiAgICByZXR1cm4gMgoKCmlmIF9fbmFtZV9fID09ICJfX21haW5fXyI6CiAgICByYWlzZSBTeXN0ZW1FeGl0KG1haW4oKSkK" data-sha256="6f05bfb1ebd71143fb6709d553a348febcca8dc3b2163dea7ec62932eeb9afc3">下载压测工具 ↓</a></div>
+<div class="tabs">
+<nav data-group="data" aria-label="数据集"><button data-value="gsm8k" aria-pressed="true">GSM8K</button><button data-value="gpqa" aria-pressed="false">GPQA</button></nav>
+<nav data-group="job" aria-label="测试方式"><button data-value="speed" aria-pressed="true">性能压测</button><button data-value="accuracy" aria-pressed="false">准确率</button></nav>
+</div>
+<div data-gsm>
+<p>在联网机下载一次 GSM8K。把完整的 1,319 题原文件放到测试机 <code>/opt/di/gsm8k.jsonl</code>。</p>
+<div id="fetch" class="cmd" data-label="联网机 · 在压测工具所在目录运行，已有数据则跳过"></div>
+</div>
+<div data-gpqa hidden>
+<p>从<a href="https://huggingface.co/datasets/Idavidrein/gpqa" target="_blank" rel="noreferrer"> GPQA 官方数据集</a>准备已获授权的同一子集，保存为 <code>/opt/di/gpqa.jsonl</code>，每行一题。</p>
+<details><summary>GPQA 的字段和 Parquet 转换方式</summary>
+<p>保留原字段 <code>Question</code>、<code>Correct Answer</code> 和 <code>Incorrect Answer 1</code> 至 <code>Incorrect Answer 3</code>。也支持 <code>question</code>、<code>choices</code>（四个不同选项）与 <code>answer</code>（A–D）。</p>
+<div id="parquet" class="cmd" data-label="可选 · 在装有 pyarrow 的数据准备机上执行"></div>
+</details>
+</div>
+<p id="workload" class="hint"></p>
+<div id="bench" class="cmd" data-label="在 /opt/di 执行 · 每轮生成独立 JSON"></div>
+<div class="result" id="metrics"></div>
+</section>
+<section>
+<h2><span>05</span>停止服务<small class="where" id="stopWhere"></small></h2>
+<div class="two" data-pair><div id="ds" class="cmd" data-label="先在 D 端执行"></div><div id="ps" class="cmd" data-label="D 退出后，在 P 端执行"></div></div>
+<div data-single hidden><div id="ss" class="cmd" data-label="单机停止"></div></div>
+</section>
+<div class="end">DeepInfer Online · deepinfer-online:0.2.0-a5　 |　镜像、模型权重和题库需单独准备。停止后容器自动删除，日志保留在 /var/lib/di-a5/logs/。</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const all=s=>Array.from(document.querySelectorAll(s));
+const state={mode:'pair',node:'p',data:'gsm8k',job:'speed'};
+const icon='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 6V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2"/></svg>';
+function fallback(node){
+  const range=document.createRange();range.selectNodeContents(node);
+  const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);
+  let ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(ok)sel.removeAllRanges();
+  return ok;
+}
+for(const block of all('.cmd')){
+  const bar=document.createElement('div');bar.className='bar';
+  const label=document.createElement('span');label.textContent=block.dataset.label;
+  const btn=document.createElement('button');btn.className='copy';btn.innerHTML=icon+'复制';
+  btn.setAttribute('aria-label','复制命令，'+block.dataset.label);
+  const pre=document.createElement('pre'), code=document.createElement('code');
+  pre.append(code);bar.append(label,btn);block.append(bar,pre);
+  let timer;
+  btn.onclick=async()=>{
+    let ok=true;
+    try{await navigator.clipboard.writeText(code.textContent)}catch(e){ok=fallback(code)}
+    btn.textContent=ok?'已复制':'已选中，请手动复制';
+    clearTimeout(timer);timer=setTimeout(()=>{btn.innerHTML=icon+'复制'},1800);
+  };
+}
+function cmd(id,...lines){
+  const b=$(id).querySelector('code');
+  b.textContent='';
+  const parts=lines.join('\n').split(/(\bdocker (?:load|run|stop|exec|logs)|\bexec \/opt\/di-release\/entry\.sh|\bpython3 real_bench\.py|\bcurl\b|\bnpu-smi\b)/g);
+  parts.forEach((p,i)=>{if(i%2){const tag=document.createElement('b');tag.textContent=p;b.append(tag)}else b.append(document.createTextNode(p))});
+}
+const toggle=(sel,on)=>all(sel).forEach(el=>el.hidden=!on);
+function ip(v){
+  const a=v.split('.');
+  return a.length===4 && a.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&Number(x)<256) && +a[0]>0 && +a[0]!==127 && +a[0]<224;
+}
+let token, downloadedFor;
+const machines=()=>[$('p').value.trim(),$('d').value.trim()].join('|');
+function showHint(){
+  $('configHint').textContent=!downloadedFor?'填好 IP 后只下载一次，两端共用。文件含随机密钥，请勿公开。':
+    downloadedFor===machines()?'已生成。把同一份文件放到 P、D 两端。请勿分别生成或对外分享。':
+    'IP 已变更。请重新下载，并同时更新 P、D 两端的配置。';
+}
+$('config').onclick=()=>{
+  if(!token)token=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+  const cfg={version:1,secret:token,p_ip:$('p').value.trim(),d_ip:$('d').value.trim(),
+    p_model:'/model',d_model:'/model',profile:'safe',transport:'hccl',zero_bounce:true,
+    device_mb:1024,host_engram:true,engram_workers:2,decode_zos:true,hash_weights:true,
+    kv_timeout:180,startup_timeout:3600,request_timeout:600,api_host:'127.0.0.1',api_port:8000,dp:8};
+  const a=document.createElement('a');
+  a.download='pair.json';
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(cfg,null,2)+'\n');
+  document.body.appendChild(a);a.click();a.remove();
+  downloadedFor=machines();showHint();
+};
+function render(){
+  const pair=state.mode==='pair',gsm=state.data==='gsm8k',fast=state.job==='speed';
+  const port=pair?8000:18088,cards=pair?16:8,place=pair?'D 端执行':'单机执行';
+  const p=$('p').value.trim(),d=$('d').value.trim(),np=$('np').value.trim(),nd=$('nd').value.trim();
+  const model=$('model').value.trim(),nic=/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}$/;
+  const bad={model:!/^\/[^,:"'\r\n\\]+$/.test(model)||model.split('/').includes('..')||/^\/+$/.test(model),
+    p:pair&&!ip(p),d:pair&&(!ip(d)||d===p),np:pair&&!nic.test(np),nd:pair&&!nic.test(nd)};
+  for(const id of Object.keys(bad))$(id).setAttribute('aria-invalid',String(bad[id]));
+  const invalid=Object.values(bad).some(Boolean);
+  $('err').hidden=!invalid;
+  $('err').textContent=bad.model?'请输入有效的模型绝对路径。':bad.p||bad.d?'请输入两个不同的主机 IPv4 地址。':'请检查网卡名称。';
+  for(const id of ['run','start'])$(id).querySelector('button').disabled=invalid;
+  $('config').disabled=invalid;showHint();
+  toggle('[data-pair]',pair);toggle('[data-single]',!pair);toggle('[data-gsm]',gsm);toggle('[data-gpqa]',!gsm);
+  for(const el of all('[data-place]'))el.textContent=el.dataset.place==='all'?(pair?'两端都执行':'单机执行'):place;
+  $('route').textContent=pair?'P 端 8 卡 + D 端 8 卡 · 在 D 端访问 127.0.0.1:8000':'单机 8 卡 · 在本机访问 127.0.0.1:18088';
+  $('stopWhere').textContent=pair?'先 D 后 P':'单机执行';
+  const who=pair?state.node:'a5',name='di-'+who,isP=who==='p';
+  const host=isP?p:d,dev=isP?np:nd;
+  const side=pair?(isP?'P 端':'D 端'):'单机';
+  $('nodeInfo').textContent=invalid?'':host+' · '+dev;
+  for(const [block,label] of [['run',side+'宿主机 · 创建并进入 '+name],['start',name+' 容器内 · 启动模型']]){
+    $(block).querySelector('.bar span').textContent=label;
+    $(block).querySelector('button').setAttribute('aria-label','复制命令，'+label);
+  }
+  cmd('prepare',...(pair?['chmod 600 /opt/di/pair.json &&']:[]),
+      'docker load -i /opt/di/deepinfer-online-0.2.0-a5-linux-arm64.tar');
+  const launcher='/opt/di-release/entry.sh',cfg='/run/di/pair.json';
+  const args=['docker run -it --rm --pull=never --name '+name+' --network host',
+    '--shm-size 160g --stop-timeout 330 --cap-add IPC_LOCK --cap-add SYS_NICE',
+    '--device=/dev/davinci{0..7} --device=/dev/ummu/tid',
+    '$(for f in /dev/{davinci_manager,hisi_hdc,devmm_svm,hisi_soc_cache_mgmt,ubagg} \\\n      /dev/{migvm_queue_mem,ubmempfd} /dev/{ubcore,uburma,infiniband}/*; do\n      if [ -c "$f" ]; then echo "--device=$f"; fi\n    done)',
+    '-v /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro',
+    '--mount type=bind,src=/var/queue_schedule,dst=/var/queue_schedule',
+    '$(for f in /usr/local/dcmi /etc/{ascend_install.info,hccn.conf,hccl_rootinfo.json} \\\n      /usr/lib64/{urma,liburma.so.0,liburma_common.so.0,libhrn5-rdmav34.so} \\\n      /etc/libibverbs.d/hrn5.driver; do\n      if [ -e "$f" ]; then echo "-v $f:$f:ro"; fi\n    done)',
+    '-v /var/lib/di-a5:/state',
+    "--mount 'type=bind,src="+model+",dst=/model,readonly'"];
+  if(pair)args.push('--mount type=bind,src=/opt/di/pair.json,dst='+cfg+',readonly',
+    '-e DEEPINFER_SERVE_TIMING=1 -e HCCL_IF_IP='+host,
+    '-e HCCL_SOCKET_IFNAME='+dev+' -e GLOO_SOCKET_IFNAME='+dev);
+  args.push('deepinfer-online:0.2.0-a5 bash');
+  cmd('run',invalid?'请先修正上方输入。':args.join(' \\\n  '));
+  cmd('start','exec '+launcher+(pair?' pair up '+who+' -c '+cfg:' serve chat'));
+  cmd('logs','docker logs --tail 60 -f '+name);
+  for(const node of ['p','d'])cmd(node+'s','docker stop di-'+node+' && npu-smi info');
+  const base='http://127.0.0.1:'+port;
+  cmd('check','curl --noproxy "*" -fsS '+base+'/ready &&',
+    'curl --noproxy "*" -fsS --max-time 900 '+base+'/v1/chat/completions \\',
+    '  -H "Content-Type: application/json" \\',
+    '  -d \'{"model":"DeepSeek-V4.1-Flash-1017","temperature":0,"max_tokens":32,',
+    '       "thinking":{"type":"disabled"},',
+    '       "messages":[{"role":"user","content":"2+2 等于几？只回答数字。"}]}\'');
+  cmd('accept','docker exec di-d '+launcher+' pair accept -c '+cfg);
+  cmd('fetch','python3 real_bench.py fetch --output gsm8k.jsonl');
+  cmd('parquet',"python3 - <<'PY'",'import json, pyarrow.parquet as pq',
+    'cols = ["Question", "Correct Answer"] + [f"Incorrect Answer {i}" for i in range(1, 4)]',
+    'rows = pq.read_table("gpqa.parquet", columns=cols).to_pylist()',
+    'with open("gpqa.jsonl", "x", encoding="utf-8") as out:',
+    '    for row in rows:', '        print(json.dumps(row, ensure_ascii=False), file=out)','PY');
+  const limit=fast?128:0,con=fast?16:8,max=fast?32:(gsm?1024:2048);
+  $('workload').textContent=(fast?'测前 128 题，题数不足时把 --limit 改为 0 测全部。':'全量评分，--limit 0 表示全部题目。')+
+    '并发 '+con+'，每题最多输出 '+max+' token，预热 4 次不计时。';
+  cmd('bench','cd /opt/di &&','python3 real_bench.py run --dataset '+state.data+' --file '+state.data+'.jsonl \\',
+    '  --port '+port+' --devices '+cards+' --mode '+state.job+' --limit '+limit+' \\',
+    '  --concurrency '+con+' --max-tokens '+max+' --warmup 4 \\',
+    '  --output "'+state.data+'-'+state.job+'-$(date +%Y%m%d-%H%M%S).json"');
+  $('metrics').innerHTML=fast?
+    '看 <b>summary</b>，先确认 <b>failed = 0</b>。首字延迟看 <b>ttft_p50_ms</b> 和 <b>ttft_p90_ms</b>。<b>output_tps</b> 是生成吞吐，<b>total_tps</b> 含输入与输出，<b>total_tps_per_device</b> 按 '+cards+' 卡平均。':
+    '看 <b>summary.accuracy</b>（正确率）和 <b>summary.failed</b>（失败数）。输出截断或无法提取最终答案均计为未答对。';
+  cmd('ss','docker stop di-a5 && npu-smi info');
+}
+for(const nav of all('nav[data-group]')){
+  for(const b of nav.querySelectorAll('button'))b.onclick=()=>{
+    state[nav.dataset.group]=b.dataset.value;
+    for(const sib of nav.querySelectorAll('button'))sib.setAttribute('aria-pressed',String(sib===b));
+    render();
+  };
+}
+for(const el of all('input'))el.addEventListener('input',render);
+render();
+</script>
+</html>
