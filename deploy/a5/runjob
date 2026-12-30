@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+name=$1; shift
+[[ "$name" =~ ^[A-Za-z0-9_-]+$ && ! -e "logs/$name.log" && ! -e "logs/$name.rc" ]] || { echo "Choose a new job label" >&2; exit 1; }
+ctr -n deepinfer tasks exec --detach --exec-id "di-$name-$$" --cwd /di/DeepInfer di950serve /bin/bash -c "source /di/env; ( $1 ) >/di/logs/$name.log 2>&1; echo \$? > /di/logs/$name.rc" </dev/null

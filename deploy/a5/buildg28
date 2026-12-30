@@ -1,0 +1,7 @@
+set -e
+cd /di/gemm28-src
+python setup.py build_ext --inplace
+mkdir -p /di/gemm28
+cp -a /usr/local/python*/lib/python*/site-packages/deep_gemm /di/gemm28/
+cp deep_gemm/_C*.so /di/gemm28/deep_gemm/
+cp -a deep_gemm/include/. /di/gemm28/deep_gemm/include/

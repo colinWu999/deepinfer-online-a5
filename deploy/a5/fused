@@ -1,0 +1,4 @@
+# Source after the role profile and before launching the engine.
+sha256sum --check /di/gemmf/validated.sha256 >/dev/null || return 1
+export PYTHONPATH=/di/gemmf:$PYTHONPATH
+export DEEPINFER_A5_FUSED_MHC=1

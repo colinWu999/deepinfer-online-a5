@@ -1,0 +1,2 @@
+#!/bin/bash
+exec ctr -n deepinfer tasks exec --exec-id di-$RANDOM-$$ --cwd /di/DeepInfer di950serve /bin/bash -c "$1" </dev/null

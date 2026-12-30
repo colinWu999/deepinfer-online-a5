@@ -1,47 +1,124 @@
-# DeepInfer Online 0.2.0 · 昇腾 A5 850E
+# DeepInfer
 
-[下载离线镜像 v0.2.0-a5](https://github.com/colinWu999/deepinfer-online-a5/releases/tag/v0.2.0-a5) · [查看合并工具](./restore.py)
+> **Community online extension · 非官方在线服务版**
+>
+> [昇腾 950DT 双机部署](docs/online-950dt.md) · [设备直传、Host Engram 和 D 端异步验收](docs/online-advanced.md) · [文章对照](docs/online-gap.md) · [中文快速开始](ONLINE.zh-CN.md) · [API](docs/online-api.md) · [验证记录](docs/online-validation.md)
+>
+> The offline instructions below are from upstream. The online service and split-engine changes are maintained separately in this checkout.
 
-本仓库用于保管 850E 八卡现场版 Docker 镜像。镜像由 26 个分片组成，存放在 Release 附件中。下载源码 ZIP 只能取得本说明和还原工具。镜像不含模型权重，现场部署时需另行挂载权重。
+DeepInfer is the high-performance inference framework that powers DeepSeek's large-scale production services. This open-source release provides offline inference with the core features needed for serving at scale.
 
-| 项目 | 内容 |
-| --- | --- |
-| 目标环境 | Linux arm64，昇腾 950DT，850E 单机 8 卡 |
-| 导入后的标签 | `deepinfer-online:0.2.0-a5` |
-| 完整文件 | `deepinfer-online-0.2.0-a5-linux-arm64.tar` |
-| 文件大小 | 6,797,967,360 字节，保存分片和完整包建议预留 15 GB 空间，Docker 存储另计 |
-| SHA-256 | `96f5bf96999b5b4b86960ff5fa02e507a1f2a89af5fb23b2ae8617b93b476050` |
+Supported models:
 
-## 在联网电脑下载
+- DeepSeek-V4.1-Flash
 
-使用有权访问私有仓库的 GitHub 账号，准备 GitHub CLI 和 Python 3.8 或更高版本。已登录时可跳过第一行。Windows 可将 `python3` 换成 `python`。
+Supported features:
 
-```bash
-gh auth login
-gh repo clone colinWu999/deepinfer-online-a5
-cd deepinfer-online-a5
-python3 restore.py --download --dir images
+- Optimized kernels, model and sampler runtime
+- Parallelism: Attention DP / balanced CP, MoE EP + EPLB
+- DSpark and confidence-scheduled verification
+- SWA bounded replay
+- Asynchronous scheduling (zero-overhead batch scheduler)
+- Batch-invariant inference
+- Deterministic sampling
+- Structured outputs
+
+<details>
+<summary>Feature details and configuration</summary>
+
+- **Optimized kernels:** [FlashMLA](https://github.com/deepseek-ai/FlashMLA), [DeepGEMM](https://github.com/deepseek-ai/DeepGEMM), [DeepEP](https://github.com/deepseek-ai/DeepEP), [TileKernels](https://github.com/deepseek-ai/TileKernels), [DeepSelect](https://github.com/deepseek-ai/DeepSelect), and custom [TileLang kernels](deepinfer/model_executor/layers/tilelang_ops).
+- **DSpark and confidence-scheduled verification:** accelerate decoding with draft tokens and use confidence estimates to schedule verification. Set `DEEPINFER_ENABLE_MTP_VARLEN=1`; `DEEPINFER_USE_NEXTN_DECODE` controls the maximum draft length (default: 5).
+- **Decoder SWA bounded replay:** reduce decoder prefill work by replaying only a bounded suffix. Set `DEEPINFER_YOCO_PREFILL_TRUNCATION_MODE=compact` and `DEEPINFER_YOCO_PREFILL_KEEP_TOKENS=140` for the default V4.1 settings; the retained suffix must cover the SWA window plus the maximum backtracking length.
+- **Asynchronous scheduling:** overlap CPU batch scheduling with device execution. Enabled by default.
+- **Batch-invariant inference:** keep model results identical across different batch compositions. Enable with `DEEPINFER_BATCH_INVARIANT=1`.
+- **Deterministic sampling:** produce identical outputs for identical input tokens and sampling parameters. Set `DEEPINFER_BATCH_INVARIANT=1 DEEPINFER_ENABLE_MTP_VARLEN=0` and pass a fixed `seq_seed` to `SamplingParams`.
+- **Structured outputs:** constrain generation to a regex, JSON schema, or EBNF grammar. Pass `so_args={"schema_type": ..., "schema": ...}` to `SamplingParams`; see [examples](examples/_structured_output.py).
+
+</details>
+
+Supported hardware:
+
+- NVIDIA SM100 GPUs
+- Huawei Ascend 950 NPUs with aarch64 hosts
+
+Required for a complete inference service (not included in this release):
+
+- A KV cache system
+- VE/Prefill/Decode disaggregation (most required engine functionality is already implemented)
+- Load balancing across data-parallel replicas for both prefill and decode
+
+See the [inference deployment Q&A](doc/inference_deployment_qa.md) for production architecture and deployment details.
+
+## News
+
+- **[2026.11.28]** DeepSeek-V4.1-Flash performance update: systematic optimizations for Ascend 950DT NPUs and substantial decode performance gains on SM100 GPUs.
+  - **Ascend 950DT NPUs:** add fused attention, Mega Gate, Mega-MHC, FP8 einsum output, native DeepSelect, batch-invariant inference, and deterministic sampling; optimize EPLB expert shuffling with UDMA and KV cache allocation with hugepages.
+  - **Runtime:** capture target sampling and verification in device graphs with fused pinned-host I/O, overlap prefill post-processing with model execution, and optimize CP, SWA, EPLB, and startup.
+  - **Vision encoder:** fuse GEMM epilogues on NVIDIA GPUs and optimize image metadata preparation and downsampling.
+  - **Benchmarks:** add Ascend 950DT and refresh SM100 [prefill and decode results](#performance-benchmarks).
+
+## Getting started
+
+### Prerequisites
+
+- Linux
+- GCC >= 13.0
+- Python 3.12
+- CUDA >= 13.2 (NVIDIA only)
+- CANN 9.3 (Ascend only)
+
+### Build from source
+
+Before building DeepInfer, please create and activate an empty Python 3.12 environment.
+
+``` bash
+# Use `ascend` instead for the Ascend platform
+# Keep it exported in the environment where you run DeepInfer
+export DEEPINFER_ACCELERATOR=nvidia
+./build.sh
 ```
 
-工具会核对分片清单、逐片验证 SHA-256、合并后验证整包，并生成同名的 `.tar.sha256` 文件。中断后再次执行最后一行即可复用已通过校验的分片。网络不稳定时可以增加参数 `--jobs 1`。如果目标目录已有不同内容的同名 tar，工具会停止，请另选目录保存。
+### Offline inference
 
-## 已通过浏览器下载分片
+On the first run, DeepInfer downloads [`deepseek-ai/DeepSeek-V4.1-Flash-1017`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) from Hugging Face.
+To download from [ModelScope](https://modelscope.cn/models/deepseek-ai/DeepSeek-V4.1-Flash-1017), run `pip install modelscope` and set `DEEPINFER_USE_MODELSCOPE=1`.
+To use a local copy, set `DEEPINFER_MODEL_DIR=/path/to/DeepSeek-V4.1-Flash-1017`. The legacy variable `DEEPINFER_HF_MODEL_DIR` still works.
 
-将 Release 的 `SHA256SUMS.parts` 和从 `.part001` 到 `.part026` 的全部文件放在 `images` 目录。下载仓库中的 `restore.py` 放在该目录外，运行以下命令。这种方式不需要联网或安装 GitHub CLI。
-
-```bash
-python3 restore.py --dir images
+``` bash
+python examples/offline_inference.py
 ```
 
-## 在现场导入
+See [examples](examples/README.md) for details.
 
-只需将生成的 `.tar` 和 `.tar.sha256` 一起带到现场。文件系统需能保存超过 4 GiB 的单个文件。请先确认同名镜像标签可以更新，再在目标主机的文件所在目录执行以下命令。
+## Performance benchmarks
 
-```bash
-set -e
-sha256sum -c deepinfer-online-0.2.0-a5-linux-arm64.tar.sha256
-docker load -i deepinfer-online-0.2.0-a5-linux-arm64.tar
-docker image inspect deepinfer-online:0.2.0-a5 --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+| Hardware | Prefill | Decode |
+| :---: | :---: | :---: |
+| SM100 GPUs | [![Prefill: non-cached input throughput vs. latency](doc/images/prefill_pareto.png)](doc/images/prefill_pareto.png) | [![Decode: output throughput vs. per-user speed](doc/images/decode_pareto.png)](doc/images/decode_pareto.png) |
+| Ascend 950 NPUs | [![Prefill: non-cached input throughput vs. latency](doc/images/prefill_pareto_ascend.png)](doc/images/prefill_pareto_ascend.png) | [![Decode: output throughput vs. per-user speed](doc/images/decode_pareto_ascend.png)](doc/images/decode_pareto_ascend.png) |
+
+SM100 benchmarks use 4 GPUs for prefill and 64 for decode. Ascend 950 benchmarks use 8 NPUs for prefill and 64 for decode. Each configuration runs within one scale-up domain. To reproduce the benchmarks, see the [sweep instructions](examples/README.md#sweeps-and-pareto-curves).
+
+## Evaluation benchmarks
+
+See [eval/README.md](eval/README.md).
+
+## License
+
+DeepInfer is released under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+
+## Acknowledgments
+
+DeepInfer was originally built primarily on [vLLM](https://github.com/vllm-project/vllm), with additional inspiration from [SGLang](https://github.com/sgl-project/sglang) and [TensorRT-LLM](https://github.com/NVIDIA/TensorRT-LLM). We thank their developers.
+
+## Citation
+
+```bibtex
+@misc{deepinfer2026,
+  title = {DeepInfer: High-performance, large-scale inference framework for DeepSeek models},
+  author = {DeepSeek-AI},
+  year = {2026},
+  publisher = {GitHub},
+  howpublished = {\url{https://github.com/deepseek-ai/DeepInfer}},
+}
 ```
-
-应看到 `linux/arm64` 和镜像 ID。此步骤只导入并检查镜像，不启动推理服务。双机部署请使用配套交付资料中的 `field/PAIR.md`。本次已在单机验证，跨机 1P1D 仍需现场验收。

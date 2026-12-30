@@ -1,0 +1,6 @@
+source /di/profile
+export API_PORT=18088 MASTER_PORT=28763
+export DEEPINFER_NORMAL_PREFIX_CACHE=1
+export DEEPINFER_USE_NEXTN_DECODE=5 DEEPINFER_ZERO_OVERHEAD_SCHEDULING=0 DEEPINFER_ENFORCE_EAGER=1
+export DEEPINFER_EXPERT_COUNT_WINDOW_SIZE=3
+nopts=(--queue-bytes-mb 3072 --max-pending 512 --max-num-seqs 64 --batch-tokens 8192 --memory-fraction 0.8 --kv-device-mb 2048 --kv-host-mb 1024 --startup-timeout 4800 --timeout 900 --checkpoint-tokens 97280)

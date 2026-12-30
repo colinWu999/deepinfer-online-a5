@@ -1,0 +1,7 @@
+-r requirements.txt
+pytest>=8.4,<9
+ruff>=0.14
+openai==3.71.0
+anthropic==2.21.0
+safetensors==0.8.0
+# Install the appropriate torch wheel separately for CPU tensor, Gloo and Engram tests.

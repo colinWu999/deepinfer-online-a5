@@ -1,0 +1,3 @@
+*.sh text eol=lf
+*.py text eol=lf
+serving/vendor/v41-tokenizer/*.json -text
